@@ -5,7 +5,9 @@ import Input from "../components/Input";
 import Button from "../components/Button";
 
 export default function AcceptInvitePage() {
-  const [token] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("token") || "");
+  const [params] = useState(() => new URLSearchParams(window.location.hash.slice(1)));
+  const token = params.get("token") || "";
+  const role = params.get("role") === "ambassador" ? "ambassador" : "admin";
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
@@ -17,7 +19,10 @@ export default function AcceptInvitePage() {
     setBusy(true);
     setError("");
     try {
-      await axiosInstance.post("/auth/admin/accept-invite", { token, password });
+      await axiosInstance.post(
+        role === "ambassador" ? "/auth/ambassador/accept-invite" : "/auth/admin/accept-invite",
+        { token, password }
+      );
       window.history.replaceState(null, "", window.location.pathname);
       setPassword(""); setConfirm(""); setDone(true);
     } catch (err: any) {
@@ -26,7 +31,9 @@ export default function AcceptInvitePage() {
   };
   return <main className="min-h-screen bg-neutral-50 flex items-center justify-center p-4">
     <section className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8">
-      <h1 className="text-2xl font-bold text-neutral-900">Set administrator password</h1>
+      <h1 className="text-2xl font-bold text-neutral-900">
+        {role === "ambassador" ? "Set ambassador password" : "Set administrator password"}
+      </h1>
       {done ? <div className="mt-4 space-y-4" role="status">
         <p>Your password has been set.</p><Link className="font-semibold text-blue-700 underline" to="/login">Sign in</Link>
       </div> : !/^[a-f0-9]{64}$/.test(token) ? <p className="mt-4 text-neutral-700">This invitation link is invalid. Ask an administrator to resend it.</p> :
