@@ -1,12 +1,16 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Mail, Lock, Key, ArrowRight, ArrowLeft, CheckCircle2 } from "../components/NextIFIcons";
 import Input from "../components/Input";
 import Button from "../components/Button";
 import axiosInstance from "../api/axiosInstance";
 
 const ForgotPasswordPage = () => {
+  const location = useLocation();
+  const [role] = useState<"ambassador" | "admin">(
+    (location.state as any)?.role === "admin" ? "admin" : "ambassador"
+  );
   const [step, setStep] = useState<1 | 2>(1);
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
@@ -27,7 +31,7 @@ const ForgotPasswordPage = () => {
     try {
       const response = await axiosInstance.post("/auth/password-reset-request", {
         email,
-        role: "ADMIN",
+        role: role.toUpperCase(),
       });
       setSuccessMessage(response.data.message || "OTP sent successfully to your email");
       setStep(2);
@@ -59,7 +63,7 @@ const ForgotPasswordPage = () => {
         email,
         otp,
         password,
-        role: "ADMIN",
+        role: role.toUpperCase(),
       });
       setIsSuccess(true);
       setTimeout(() => {
