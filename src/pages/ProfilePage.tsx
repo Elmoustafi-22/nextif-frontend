@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import {
   User,
   Mail,
-  Shield,
   Save,
   CheckCircle2,
   Lock,
@@ -232,20 +231,6 @@ const ProfilePage = () => {
               <p className="text-sm font-medium text-neutral-600">
                 {user?.email}
               </p>
-            </div>
-          </div>
-
-          <div className="bg-neutral-900 rounded-3xl p-8 text-white shadow-xl shadow-neutral-900/20">
-            <div className="flex items-center gap-3 mb-4">
-              <Shield className="text-blue-400" size={20} />
-              <h3 className="font-bold">Security Status</h3>
-            </div>
-            <p className="text-xs text-neutral-400 mb-6 leading-relaxed">
-              Your account is protected by industry-standard encryption. We
-              recommend changing your password regularly.
-            </p>
-            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-green-400 bg-green-400/10 px-3 py-2 rounded-xl">
-              <CheckCircle2 size={12} /> Secure Account
             </div>
           </div>
         </div>
