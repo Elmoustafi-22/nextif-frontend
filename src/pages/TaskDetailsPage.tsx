@@ -78,9 +78,15 @@ const TaskDetailsPage = () => {
   }, [id]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setFile(e.target.files[0]);
+    const selected = e.target.files?.[0];
+    if (!selected) return;
+    if (selected.size > 10 * 1024 * 1024) {
+      setError("File size exceeds 10MB limit. Please upload a smaller file.");
+      e.target.value = "";
+      return;
     }
+    setError("");
+    setFile(selected);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
