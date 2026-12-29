@@ -44,7 +44,7 @@ const LoginPage = () => {
   };
 
   return (
-    <LoginShell portal="Ambassadors" description="Coordinate tasks, events, submissions, and ambassador activities.">
+    <LoginShell portal="Ambassadors" description="Manage tasks, events, submissions, and portal activities.">
       <header className="mb-7">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
           Sign in
