@@ -41,7 +41,9 @@ const TaskManagementPage = () => {
 
   // Modal & Form State
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [ambassadors, setAmbassadors] = useState([]);
+  const [ambassadors, setAmbassadors] = useState<any[]>([]);
+  const [cohorts, setCohorts] = useState<any[]>([]);
+  const [selectedCohortId, setSelectedCohortId] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
@@ -86,7 +88,7 @@ const TaskManagementPage = () => {
   const fetchAmbassadors = async () => {
     try {
       const response = await axiosInstance.get("/admin/ambassadors", {
-        params: { status: "ACTIVE" }, // Only assign to active ambassadors
+        params: { status: "ACTIVE", limit: 1000 }, // Only assign to active ambassadors
       });
       setAmbassadors(response.data.data || []);
     } catch (error) {
@@ -94,10 +96,41 @@ const TaskManagementPage = () => {
     }
   };
 
+  const fetchCohorts = async () => {
+    try {
+      const response = await axiosInstance.get("/admin/cohorts");
+      const list = response.data || [];
+      setCohorts(list);
+      const current = list.find((c: any) => c.isCurrent) || list[0];
+      if (current) {
+        setSelectedCohortId(current._id);
+      }
+    } catch (error) {
+      console.error("Error fetching cohorts:", error);
+    }
+  };
+
   useEffect(() => {
     fetchTasks();
     fetchAmbassadors();
+    fetchCohorts();
   }, []);
+
+  const filteredAmbassadors = selectedCohortId
+    ? ambassadors.filter((amb: any) =>
+        Array.isArray(amb.cohortIds) &&
+        amb.cohortIds.some((c: any) => (typeof c === "string" ? c : c?._id) === selectedCohortId)
+      )
+    : ambassadors;
+
+  useEffect(() => {
+    if (isModalOpen && !editingTaskId) {
+      setFormData((prev) => ({
+        ...prev,
+        assignedTo: filteredAmbassadors.map((a: any) => a._id),
+      }));
+    }
+  }, [selectedCohortId, isModalOpen, editingTaskId]);
 
   const handleCreateTask = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -900,22 +933,62 @@ const TaskManagementPage = () => {
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <label className="text-xs font-bold text-neutral-400 uppercase tracking-wider">
                       Assign Ambassadors
                     </label>
-                    <span className="text-[10px] bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-bold">
-                      {formData.assignedTo.length} Selected
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {filteredAmbassadors.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const allSelected = filteredAmbassadors.every((a: any) =>
+                              formData.assignedTo.includes(a._id)
+                            );
+                            setFormData((prev) => ({
+                              ...prev,
+                              assignedTo: allSelected
+                                ? []
+                                : filteredAmbassadors.map((a: any) => a._id),
+                            }));
+                          }}
+                          className="text-[11px] font-bold text-blue-600 hover:underline"
+                        >
+                          {filteredAmbassadors.every((a: any) =>
+                            formData.assignedTo.includes(a._id)
+                          )
+                            ? "Deselect all"
+                            : "Select all"}
+                        </button>
+                      )}
+                      <span className="text-[10px] bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full font-bold">
+                        {formData.assignedTo.length} Selected
+                      </span>
+                    </div>
                   </div>
 
+                  {cohorts.length > 0 && (
+                    <select
+                      value={selectedCohortId}
+                      onChange={(e) => setSelectedCohortId(e.target.value)}
+                      className="w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs font-semibold text-neutral-700 focus:border-blue-500 focus:outline-none"
+                    >
+                      <option value="">All Classes</option>
+                      {cohorts.map((c: any) => (
+                        <option key={c._id} value={c._id}>
+                          {c.name}{c.isCurrent ? " (Current)" : ""}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+
                   <div className="bg-neutral-50 border border-neutral-100 rounded-2xl p-4 max-h-[200px] overflow-y-auto space-y-2">
-                    {ambassadors.length === 0 ? (
+                    {filteredAmbassadors.length === 0 ? (
                       <p className="text-center text-xs text-neutral-500 py-4">
-                        No active ambassadors found
+                        No active ambassadors found in this class
                       </p>
                     ) : (
-                      ambassadors.map((amb: any) => (
+                      filteredAmbassadors.map((amb: any) => (
                         <div
                           key={amb._id}
                           onClick={() => toggleAmbassador(amb._id)}
