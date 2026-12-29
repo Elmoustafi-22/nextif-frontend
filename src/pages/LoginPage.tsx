@@ -8,7 +8,6 @@ import axiosInstance from "../api/axiosInstance";
 import { useAuthStore } from "../store/useAuthStore";
 
 const LoginPage = () => {
-  const [role, setRole] = useState<"ambassador" | "admin">("ambassador");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -26,7 +25,7 @@ const LoginPage = () => {
     setError("");
 
     try {
-      const response = await axiosInstance.post(`/auth/${role}/login`, {
+      const response = await axiosInstance.post("/auth/login", {
         email: formData.email,
         password: formData.password,
       });
@@ -54,21 +53,6 @@ const LoginPage = () => {
         </p>
       </header>
 
-      <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
-        {(["ambassador", "admin"] as const).map((r) => (
-          <button
-            key={r}
-            type="button"
-            onClick={() => { setRole(r); setError(""); }}
-            className={`rounded-lg py-2 text-sm font-semibold capitalize transition ${
-              role === r ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            {r}
-          </button>
-        ))}
-      </div>
-
       <form onSubmit={handleSubmit} className="space-y-5">
         <Input
           label="Email address"
@@ -86,7 +70,7 @@ const LoginPage = () => {
             onChange={e => setFormData({ ...formData, password: e.target.value })}
             icon={<Lock className="h-4 w-4 text-slate-500" />} />
           <div className="mt-2 text-right">
-            <button type="button" onClick={() => navigate("/forgot-password", { state: { role } })}
+            <button type="button" onClick={() => navigate("/forgot-password")}
               className="text-sm font-semibold text-blue-700 hover:underline">Forgot password?</button>
           </div>
         </div>
