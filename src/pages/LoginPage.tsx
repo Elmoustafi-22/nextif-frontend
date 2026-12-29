@@ -59,13 +59,13 @@ const LoginPage = () => {
   };
 
   return (
-    <LoginShell portal="Administrator" description="Manage ambassadors, review submissions and coordinate activities.">
+    <LoginShell portal="Ambassadors" description="Coordinate tasks, events, submissions, and ambassador activities.">
       <header className="mb-7">
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
           {isFirstLogin ? "Set up your account" : "Sign in"}
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          {isFirstLogin ? "Enter your registered email and last name to get started." : "Access the NextIF Administrator Portal."}
+          {isFirstLogin ? "Enter your registered email and last name to get started." : "Access the NextIF Ambassadors Portal."}
         </p>
       </header>
 
