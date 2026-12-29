@@ -4,6 +4,7 @@ import axiosInstance from "../api/axiosInstance";
 export interface Notification {
   _id: string;
   type: "MESSAGE" | "ANNOUNCEMENT";
+  channel?: "IN_APP" | "EMAIL" | "BOTH";
   title: string;
   body: string;
   read: boolean;

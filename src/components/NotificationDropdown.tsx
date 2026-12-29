@@ -9,6 +9,7 @@ const NotificationDropdown = () => {
     notifications,
     unreadCount,
     isOpen,
+    fetchNotifications,
     closeDropdown,
     markAsRead,
     markAllAsRead,
@@ -27,12 +28,13 @@ const NotificationDropdown = () => {
     };
 
     if (isOpen) {
+      fetchNotifications();
       document.addEventListener("mousedown", handleClickOutside);
     }
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isOpen, closeDropdown]);
+  }, [isOpen, closeDropdown, fetchNotifications]);
 
   const getTimeAgo = (dateString: string) => {
     const date = new Date(dateString);
@@ -118,6 +120,16 @@ const NotificationDropdown = () => {
                         >
                           {notification.title}
                         </h4>
+                        <span
+                          className={cn(
+                            "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
+                            notification.channel === "BOTH"
+                              ? "bg-purple-100 text-purple-700"
+                              : "bg-neutral-100 text-neutral-600"
+                          )}
+                        >
+                          {notification.channel === "BOTH" ? "In-App + Email" : "In-App"}
+                        </span>
                         <span className="text-[10px] text-neutral-400 shrink-0 whitespace-nowrap">
                           {getTimeAgo(notification.createdAt)}
                         </span>

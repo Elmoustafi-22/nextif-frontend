@@ -212,6 +212,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
             <div className="relative">
               <button
                   aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
+                onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
                   toggleDropdown();

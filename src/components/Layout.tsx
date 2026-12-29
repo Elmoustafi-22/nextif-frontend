@@ -94,6 +94,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div className="flex items-center gap-3">
           <div className="relative">
             <button type="button" aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
+              onMouseDown={e => e.stopPropagation()}
               onClick={e => { e.stopPropagation(); toggleDropdown(); }}
               className="relative flex size-11 items-center justify-center rounded-xl border border-neutral-200 text-neutral-600 hover:bg-neutral-50">
               <Bell size={20} aria-hidden="true" />
