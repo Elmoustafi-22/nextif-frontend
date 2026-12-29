@@ -23,6 +23,7 @@ import BulkOnboardPage from "./BulkOnboardPage";
 import { AmbassadorClassManager, AmbassadorClassSelect, type AmbassadorClass } from "../components/AmbassadorClassManager";
 import AssignAmbassadorClassDialog from "../components/AssignAmbassadorClassDialog";
 import BulkAssignAmbassadorClassDialog from "../components/BulkAssignAmbassadorClassDialog";
+import { useClassStore } from "../store/useClassStore";
 
 const AmbassadorListPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -31,9 +32,10 @@ const AmbassadorListPage = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const { selectedClassId, fetchClasses: refreshGlobalClasses } = useClassStore();
   const [classes, setClasses] = useState<AmbassadorClass[]>([]);
-  const [classFilter, setClassFilter] = useState("");
-  const [newClassId, setNewClassId] = useState("");
+  const [classFilter, setClassFilter] = useState(() => selectedClassId);
+  const [newClassId, setNewClassId] = useState(() => (selectedClassId && selectedClassId !== "unassigned" ? selectedClassId : ""));
   const [panel, setPanel] = useState<"bulk" | "classes" | null>(() => searchParams.get("bulk") === "1" ? "bulk" : null);
   const [assignTo, setAssignTo] = useState<any>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -44,9 +46,14 @@ const AmbassadorListPage = () => {
     try {
       const response = await axiosInstance.get("/admin/ambassador-classes");
       setClasses(response.data); setClassError("");
+      void refreshGlobalClasses();
     } catch { setClassError("Could not load classes. Please retry."); }
   };
   useEffect(() => { void fetchClasses(); }, []);
+  useEffect(() => {
+    setClassFilter(selectedClassId);
+    setPage(1);
+  }, [selectedClassId]);
   const togglePanel = (next: "bulk" | "classes") => {
     setPanel(current => current === next ? null : next);
     if (searchParams.has("bulk")) {

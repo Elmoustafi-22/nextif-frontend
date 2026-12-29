@@ -7,6 +7,7 @@ import {
 import { cn } from "../utils/cn";
 import { useAuthStore } from "../store/useAuthStore";
 import { useNotificationStore } from "../store/useNotificationStore";
+import { useClassStore } from "../store/useClassStore";
 import NotificationDropdown from "./NotificationDropdown";
 
 const links = [
@@ -29,8 +30,10 @@ export default function Layout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const { unreadCount, toggleDropdown, fetchNotifications } = useNotificationStore();
+  const { classes, selectedClassId, setSelectedClassId, fetchClasses } = useClassStore();
 
   useEffect(() => { void fetchNotifications(); }, [fetchNotifications]);
+  useEffect(() => { void fetchClasses(); }, [fetchClasses]);
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
@@ -86,11 +89,35 @@ export default function Layout({ children }: { children: ReactNode }) {
     </aside>
     <main inert={mobileOpen && !isDesktop} className="flex min-w-0 flex-1 flex-col">
       <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-3 border-b border-neutral-200 bg-white px-4 md:min-h-20 md:px-8">
-        <button ref={menuRef} type="button" aria-label="Toggle navigation" aria-controls="admin-navigation" aria-expanded={isDesktop ? desktopOpen : mobileOpen}
-          onClick={() => { if (window.matchMedia("(min-width: 768px)").matches) setDesktopOpen(v => !v); else setMobileOpen(v => !v); }}
-          className="flex size-11 items-center justify-center rounded-xl border border-neutral-200 text-neutral-700 hover:bg-neutral-50">
-          <Menu size={22} aria-hidden="true" />
-        </button>
+        <div className="flex items-center gap-3">
+          <button ref={menuRef} type="button" aria-label="Toggle navigation" aria-controls="admin-navigation" aria-expanded={isDesktop ? desktopOpen : mobileOpen}
+            onClick={() => { if (window.matchMedia("(min-width: 768px)").matches) setDesktopOpen(v => !v); else setMobileOpen(v => !v); }}
+            className="flex size-11 items-center justify-center rounded-xl border border-neutral-200 text-neutral-700 hover:bg-neutral-50">
+            <Menu size={22} aria-hidden="true" />
+          </button>
+          <div className="flex items-center gap-2">
+            <span className="hidden text-[10px] font-black uppercase tracking-wider text-neutral-400 sm:block">
+              Class
+            </span>
+            <div className="relative">
+              <select
+                value={selectedClassId}
+                onChange={(e) => setSelectedClassId(e.target.value)}
+                aria-label="Select active class"
+                className="max-w-[130px] cursor-pointer appearance-none truncate rounded-lg border border-neutral-200 bg-neutral-50 py-1.5 pl-3 pr-7 text-xs font-bold text-neutral-700 transition-colors hover:border-neutral-300 focus:outline-none focus:ring-1 focus:ring-prussian-blue/30 min-[380px]:max-w-[170px] sm:max-w-none"
+              >
+                <option value="">All Classes</option>
+                <option value="unassigned">Unassigned</option>
+                {classes.map((c) => (
+                  <option key={c._id} value={c._id}>{c.name}</option>
+                ))}
+              </select>
+              <svg className="pointer-events-none absolute right-2 top-1/2 size-3 -translate-y-1/2 text-neutral-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+              </svg>
+            </div>
+          </div>
+        </div>
         <div className="flex items-center gap-3">
           <div className="relative">
             <button type="button" aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}

@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AmbassadorClassSelect, type AmbassadorClass } from "../components/AmbassadorClassManager";
+import { useClassStore } from "../store/useClassStore";
 import {
   Upload,
   CheckCircle2,
@@ -12,7 +13,11 @@ import Button from "../components/Button";
 import { cn } from "../utils/cn";
 
 const BulkOnboardPage = ({ classes = [], onComplete }: { classes?: AmbassadorClass[]; onComplete?: () => void }) => {
-  const [classId, setClassId] = useState("");
+  const { selectedClassId } = useClassStore();
+  const [classId, setClassId] = useState(() => (selectedClassId && selectedClassId !== "unassigned" ? selectedClassId : ""));
+  useEffect(() => {
+    setClassId(selectedClassId && selectedClassId !== "unassigned" ? selectedClassId : "");
+  }, [selectedClassId]);
   const [assignExisting, setAssignExisting] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
